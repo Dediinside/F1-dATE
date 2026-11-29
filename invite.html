@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111313">
+  <title>Гонка, вкусняшки и ты?</title>
+  <style>
+    :root { --bg:#111313; --panel:#191d1c; --panel2:#202523; --cream:#f5f0e5; --muted:#a9aaa2; --red:#ff4b3e; --lime:#d4ff72; --line:rgba(245,240,229,.12); }
+    * { box-sizing:border-box }
+    body { margin:0; color:var(--cream); background:var(--bg); font-family:Arial,Helvetica,sans-serif; min-height:100vh; }
+    body::before { content:""; position:fixed; inset:0; z-index:-1; opacity:.13; pointer-events:none; background-image:radial-gradient(#fff 0.65px,transparent .65px); background-size:8px 8px; }
+    button, input { font:inherit }
+    .wrap { width:min(100% - 32px,760px); margin:0 auto; padding:25px 0 56px; }
+    .menu-page { display:none }
+    body.accepted .menu-page { display:block }
+    body.accepted #welcome { display:none }
+    .welcome { min-height:100svh; display:grid; place-items:center; padding:28px 16px; }
+    .welcome-inner { width:min(100%,560px); text-align:center }
+    .welcome-kicker { color:var(--muted); font-size:10px; letter-spacing:.2em; text-transform:uppercase }
+    .envelope { position:relative; width:min(100%,440px); margin:28px auto 0; padding:25px 24px 27px; overflow:hidden; border:1px solid rgba(245,240,229,.2); border-radius:18px; background:linear-gradient(145deg,#252a27,#191d1c); box-shadow:0 28px 80px rgba(0,0,0,.4); text-align:left }
+    .envelope::before,.envelope::after { content:""; position:absolute; top:0; bottom:0; width:7px; background:repeating-linear-gradient(180deg,var(--red) 0 13px,#f5f0e5 13px 26px); opacity:.9 }
+    .envelope::before { left:0 }.envelope::after { right:0 }
+    .ticket-label { color:var(--red); font-size:10px; font-weight:700; letter-spacing:.2em; text-transform:uppercase }
+    .ticket-title { margin:13px 0 0; font-size:clamp(30px,8vw,47px); line-height:.95; letter-spacing:-.06em; text-transform:uppercase }
+    .ticket-title span { color:var(--lime) }
+    .ticket-line { height:1px; margin:19px 0; background:var(--line) }
+    .ticket-info { display:grid; grid-template-columns:1fr 1fr; gap:12px; color:var(--muted); font-size:10px; letter-spacing:.12em; text-transform:uppercase }
+    .ticket-info strong { display:block; margin-top:7px; color:var(--cream); font-size:16px; letter-spacing:0; text-transform:none }
+    .ticket-company { margin:18px 0 0; color:#c2c1b8; font:14px/1.6 Georgia,serif }
+    .accept { margin-top:23px; min-height:48px; padding:0 23px; border:0; border-radius:100px; color:#151810; background:var(--lime); cursor:pointer; font-size:12px; font-weight:800; letter-spacing:.04em; transition:.2s }
+    .accept:hover { transform:translateY(-2px); background:#e1ff9a }
+    .welcome-note { margin:14px 0 0; color:#85877f; font:12px/1.6 Georgia,serif }
+    @media print { #welcome {display:none!important}.menu-page{display:block!important} }
+    .top { display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:11px; letter-spacing:.16em; text-transform:uppercase; }
+    .signal { display:flex; align-items:center; gap:8px; color:var(--lime); letter-spacing:.12em }
+    .signal::before { content:""; width:7px; height:7px; border-radius:50%; background:var(--lime); box-shadow:0 0 12px var(--lime) }
+    .hero { padding:clamp(46px,10vw,92px) 0 42px; position:relative; }
+    .tag { color:var(--red); font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase }
+    h1 { max-width:680px; margin:15px 0 18px; font-size:clamp(47px,11vw,96px); line-height:.88; letter-spacing:-.075em; font-weight:900; text-transform:uppercase }
+    h1 span { color:var(--red) }
+    .hero p { max-width:510px; color:#c2c1b8; font:16px/1.65 Georgia,serif; margin:0 }
+    .race-card { position:relative; overflow:hidden; display:grid; grid-template-columns:1fr auto; gap:15px; align-items:center; padding:22px 24px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(110deg,#252a27,#191d1c 70%); }
+    .race-card::after { content:"🏁"; position:absolute; right:90px; top:-20px; font-size:100px; opacity:.06; transform:rotate(-15deg) }
+    .race-card small { display:block; color:var(--muted); font-size:10px; letter-spacing:.16em; text-transform:uppercase }
+    .race-card strong { display:block; margin-top:8px; font-size:20px; letter-spacing:-.03em }
+    .race-time { z-index:1; color:var(--lime); font-size:12px; text-align:right; line-height:1.5 }
+    .section-title { display:flex; align-items:baseline; gap:12px; margin:38px 0 17px }
+    .section-title b { color:var(--red); font-size:11px; letter-spacing:.14em }
+    h2 { margin:0; font-size:24px; letter-spacing:-.04em }
+    .menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+    .item { position:relative; min-height:94px; display:flex; align-items:center; gap:13px; padding:15px; border:1px solid var(--line); border-radius:13px; color:var(--cream); background:var(--panel); text-align:left; cursor:pointer; transition:.18s ease }
+    .item:hover { border-color:rgba(212,255,114,.55); transform:translateY(-2px) }
+    .item.selected { border-color:var(--lime); background:#242d20; box-shadow:inset 0 0 0 1px var(--lime) }
+    .emoji { flex:0 0 35px; font-size:25px; text-align:center }
+    .item strong { display:block; font-size:14px }
+    .item small { display:block; margin-top:5px; color:var(--muted); font-size:11px; line-height:1.35 }
+    .item .check { position:absolute; top:10px; right:11px; width:17px; height:17px; display:grid; place-items:center; border:1px solid #676b64; border-radius:50%; color:var(--bg); font-size:10px }
+    .item.selected .check { border-color:var(--lime); background:var(--lime) }
+    .note { margin:12px 2px 0; color:var(--muted); font:12px/1.5 Georgia,serif }
+    .extra { display:flex; gap:10px; margin-top:15px }
+    .extra input { min-width:0; flex:1; padding:14px 15px; border:1px solid var(--line); border-radius:11px; outline:none; color:var(--cream); background:var(--panel); font-size:13px }
+    .extra input:focus { border-color:var(--lime) }
+    .extra input::placeholder { color:#85877f }
+    .order { margin-top:36px; padding:24px; border:1px solid rgba(212,255,114,.25); border-radius:16px; background:linear-gradient(145deg,#202820,#191d1c 70%); }
+    .order-head { display:flex; justify-content:space-between; align-items:center; gap:12px }
+    .order-head h2 { font-size:21px }
+    .order-head span { color:var(--lime); font-size:10px; letter-spacing:.14em; text-transform:uppercase }
+    .order-preview { min-height:44px; padding:15px 0; color:#d2d0c7; font:14px/1.6 Georgia,serif }
+    .actions { display:flex; flex-wrap:wrap; gap:9px }
+    .btn { display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:45px; padding:0 17px; border:1px solid var(--line); border-radius:100px; color:var(--cream); background:transparent; cursor:pointer; font-size:12px; font-weight:700; transition:.2s }
+    .btn:hover { border-color:var(--cream); transform:translateY(-1px) }
+    .btn.primary { border-color:var(--lime); color:#151810; background:var(--lime) }
+    .btn.primary:hover { background:#e1ff9a }
+    .reply { margin-top:23px; padding-top:20px; border-top:1px solid var(--line); color:var(--muted); font:12px/1.6 Georgia,serif }
+    .reply button { padding:0; border:0; color:var(--cream); background:none; cursor:pointer; text-decoration:underline; text-underline-offset:3px }
+    .apology { margin-top:38px; padding:21px 22px; border-left:2px solid var(--red); color:#c4c2b9; background:rgba(255,255,255,.025); font:14px/1.7 Georgia,serif }
+    .apology strong { color:var(--cream); font-weight:400 }
+    footer { margin-top:32px; color:#74776f; text-align:center; font-size:10px; letter-spacing:.08em }
+    .toast { position:fixed; left:50%; bottom:22px; z-index:5; transform:translate(-50%,20px); padding:12px 17px; border:1px solid var(--line); border-radius:99px; color:var(--cream); background:#242a26; font-size:12px; opacity:0; pointer-events:none; transition:.25s }
+    .toast.show { transform:translate(-50%,0); opacity:1 }
+    @media(max-width:520px) { .wrap{width:min(100% - 26px,760px);padding-top:18px}.menu{grid-template-columns:1fr}.item{min-height:76px}.race-card{padding:18px}.race-card strong{font-size:17px}.order{padding:20px}.hero{padding-top:58px} }
+    @media print { body{background:#fff;color:#161616}.wrap{width:100%;padding:0}.top,.menu,.section-title,.extra,.actions,.reply,footer,.apology{display:none!important}.hero{padding:24px 0}.hero p,.race-card small,.race-time{color:#555}.race-card,.order{background:#fff;border:1px solid #aaa;color:#111}.order-preview{color:#222}h1 span{color:#c33} }
+  </style>
+</head>
+<body>
+  <section class="welcome" id="welcome">
+    <div class="welcome-inner">
+      <div class="welcome-kicker">для моей любимой напарницы по команде</div>
+      <div class="envelope">
+        <div class="ticket-label">Formula 1 · гостевой пропуск</div>
+        <h1 class="ticket-title">Приглашаю<br>на <span>гонку</span></h1>
+        <div class="ticket-line"></div>
+        <div class="ticket-info"><div>Сегодня<strong>18:00</strong></div><div>Формат<strong>На расстоянии</strong></div></div>
+        <p class="ticket-company">Буду смотреть вместе с тобой — синхронизируем трансляцию, поболеем и проведём этот вечер в одной команде 🏎️</p>
+      </div>
+      <button class="accept" id="accept" type="button">Открыть приглашение →</button>
+      <p class="welcome-note">Нажатие просто откроет приглашение с меню — это ни к чему не обязывает ♥</p>
+    </div>
+  </section>
+  <main class="wrap menu-page">
+    <div class="top"><span>приглашение · пит-лейн отношений</span><span class="signal">сегодня · 18:00</span></div>
+    <header class="hero">
+      <div class="tag">Dear teammate,</div>
+      <h1>Гонка.<br>Вкусняшки.<br><span>Ты?</span></h1>
+      <p>Я знаю, что сейчас между нами непросто. Не хочу делать вид, будто ничего не случилось — мне правда жаль, что я тебя задел. Если тебе будет комфортно, предлагаю сегодня в 18:00 посмотреть гонку вместе на расстоянии: без обязательств, просто провести немного времени рядом.</p>
+    </header>
+
+    <section class="race-card" aria-label="План вечера">
+      <div><small>План на сегодня</small><strong>Смотрим гонку вместе<br>и болеем за красивую борьбу</strong></div>
+      <div class="race-time">🏎️<br>18:00 · буду с тобой</div>
+    </section>
+
+    <div class="section-title"><b>01 / ПИТ-СТОП</b><h2>Собери своё меню</h2></div>
+    <p class="note" style="margin-top:-8px;margin-bottom:15px">Отметь, что тебе хотелось бы. Можно выбрать несколько — это пока только план, я всё организую.</p>
+    <section class="menu" id="menu" aria-label="Меню вкусностей">
+      <button class="item" type="button" data-name="Пицца — выберу любимую начинку" aria-pressed="false"><span class="emoji">🍕</span><span><strong>Пицца</strong><small>сырная, пепперони или любимая начинка</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Роллы или суши — на твой вкус" aria-pressed="false"><span class="emoji">🍣</span><span><strong>Роллы / суши</strong><small>запечённые, классические или сет</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Бургер и картошка фри" aria-pressed="false"><span class="emoji">🍔</span><span><strong>Бургер + фри</strong><small>сытный комплект на всю дистанцию</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Попкорн — солёный или сладкий" aria-pressed="false"><span class="emoji">🍿</span><span><strong>Попкорн</strong><small>солёный или сладкий — выбирай</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Сырная или мясная закуска" aria-pressed="false"><span class="emoji">🧀</span><span><strong>Закуски</strong><small>сырная тарелка, начос или что-то мясное</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Десерт — выберу по твоему желанию" aria-pressed="false"><span class="emoji">🍰</span><span><strong>Десерт</strong><small>чизкейк, пирожное или шоколад</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Фрукты или ягоды" aria-pressed="false"><span class="emoji">🍓</span><span><strong>Фрукты / ягоды</strong><small>свежий лёгкий пит-стоп</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Своё вкусное к гонке" aria-pressed="false"><span class="emoji">🍪</span><span><strong>Печенье / снеки</strong><small>что-нибудь маленькое к трансляции</small></span><span class="check">✓</span></button>
+    </section>
+    <div class="section-title"><b>02 / НАПИТКИ</b><h2>Что наливаем?</h2></div>
+    <section class="menu" aria-label="Выбор напитков">
+      <button class="item" type="button" data-name="Чай — чёрный, зелёный или травяной" aria-pressed="false"><span class="emoji">🫖</span><span><strong>Чай</strong><small>чёрный, зелёный или травяной</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Какао или горячий шоколад" aria-pressed="false"><span class="emoji">☕</span><span><strong>Какао</strong><small>или горячий шоколад с молоком</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Кофе — капучино или латте" aria-pressed="false"><span class="emoji">🥛</span><span><strong>Кофе</strong><small>капучино, латте или другой любимый</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Лимонад или сок" aria-pressed="false"><span class="emoji">🍹</span><span><strong>Лимонад / сок</strong><small>цитрусовый, ягодный или любой</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Газировка" aria-pressed="false"><span class="emoji">🥤</span><span><strong>Газировка</strong><small>кола, лимонад или что захочется</small></span><span class="check">✓</span></button>
+      <button class="item" type="button" data-name="Вода" aria-pressed="false"><span class="emoji">💧</span><span><strong>Вода</strong><small>с газом или без — для гидратации</small></span><span class="check">✓</span></button>
+    </section>
+    <div class="extra"><input id="custom" type="text" maxlength="80" placeholder="Добавить своё пожелание (необязательно)" aria-label="Своё пожелание"></div>
+
+    <section class="order" aria-live="polite">
+      <div class="order-head"><h2>Твой заказ на пит-стоп</h2><span>team us</span></div>
+      <div class="order-preview" id="preview">Пока пусто — выбери что-нибудь выше или оставь меню пустым. Главное тут не еда.</div>
+      <div class="actions">
+        <button class="btn primary" id="copy" type="button">Скопировать заказ</button>
+        <button class="btn" id="share" type="button">Поделиться</button>
+        <button class="btn" id="save" type="button">Сохранить / скриншот</button>
+      </div>
+      <div class="reply">Когда будешь готова, можешь прислать мне скриншот или скопированный заказ — как удобно. А если сегодня не хочется, можно просто нажать <button id="decline" type="button">«не сегодня»</button>. Я пойму и не буду давить.</div>
+    </section>
+
+
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    document.getElementById('accept').addEventListener('click', () => {
+      document.body.classList.add('accepted');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const selected = new Set();
+    const items = [...document.querySelectorAll('.item')];
+    const custom = document.getElementById('custom');
+    const preview = document.getElementById('preview');
+    const toast = document.getElementById('toast');
+    let toastTimer;
+    function orderText() {
+      const choices = [...selected];
+      const extra = custom.value.trim();
+      if (extra) choices.push(extra);
+      return choices.length ? choices.join(', ') : 'Без особого заказа — просто хочу провести время вместе';
+    }
+    function update() {
+      const has = selected.size || custom.value.trim();
+      preview.textContent = has ? orderText() : 'Пока пусто — выбери что-нибудь выше или оставь меню пустым. Главное тут не еда.';
+    }
+    function notify(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+    items.forEach(item => item.addEventListener('click', () => {
+      const name = item.dataset.name;
+      if (selected.has(name)) selected.delete(name); else selected.add(name);
+      item.classList.toggle('selected', selected.has(name));
+      item.setAttribute('aria-pressed', String(selected.has(name)));
+      update();
+    }));
+    custom.addEventListener('input', update);
+    document.getElementById('copy').addEventListener('click', async () => {
+      const text = `Мой заказ на нашу гонку: ${orderText()} 🏎️`;
+      try { await navigator.clipboard.writeText(text); notify('Заказ скопирован — можно отправить мне 💌'); }
+      catch { window.prompt('Скопируй заказ:', text); }
+    });
+    document.getElementById('share').addEventListener('click', async () => {
+      const data = { title: 'Наше F1-свидание', text: `Мой заказ на нашу гонку: ${orderText()} 🏎️` };
+      if (navigator.share) { try { await navigator.share(data); } catch {} }
+      else { try { await navigator.clipboard.writeText(data.text); notify('Текст заказа скопирован'); } catch { window.prompt('Скопируй заказ:', data.text); } }
+    });
+    document.getElementById('save').addEventListener('click', () => window.print());
+    document.getElementById('decline').addEventListener('click', () => notify('Понял. Я уважаю твоё решение ♥'));
+    update();
+  </script>
+</body>
+</html>
